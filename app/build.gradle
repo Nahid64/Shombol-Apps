@@ -14,8 +14,10 @@ android {
         applicationId 'com.shombol.app'
         minSdk 21
         targetSdk 34
-        versionCode (envVersionCode != null && envVersionCode.isInteger()) ? envVersionCode.toInteger() : 1
-        versionName (envVersionName != null && !envVersionName.trim().isEmpty()) ? envVersionName : '1.0'
+        def computedVersionCode = (envVersionCode != null && envVersionCode.isInteger()) ? envVersionCode.toInteger() : 1
+        def computedVersionName = (envVersionName != null && !envVersionName.trim().isEmpty()) ? envVersionName.trim() : '1.0'
+        versionCode = computedVersionCode
+        versionName = computedVersionName
     }
 
     signingConfigs {

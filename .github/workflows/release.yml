@@ -1,0 +1,86 @@
+name: Release SHOMBOL (signed APK + AAB)
+
+# Manual run only. Needs 4 repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD     (see docs/RELEASE_GUIDE.md)
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name shown to users (example 1.4.0)'
+        required: true
+        default: '1.4.0'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stop early if the signing secrets are missing
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KP: ${{ secrets.KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.KEY_ALIAS }}
+          KKP: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for v in KS KP KA KKP; do
+            if [ -z "${!v}" ]; then echo "::error::A signing secret is missing. Follow docs/RELEASE_GUIDE.md"; exit 1; fi
+          done
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.7
+
+      - name: Restore keystore from the secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/shombol.jks"
+
+      - name: Build signed APK and AAB
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/shombol.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Check the APK signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/SHOMBOL-release.apk
+
+      - name: Remove keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/shombol.jks"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHOMBOL-release-apk
+          path: app/build/outputs/apk/release/SHOMBOL-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB (for a future Play Store listing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHOMBOL-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

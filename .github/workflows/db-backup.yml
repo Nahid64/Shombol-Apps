@@ -1,0 +1,44 @@
+name: Database backup (weekly, encrypted)
+
+# Also keeps the free Supabase project awake (free projects pause after a quiet week).
+# Needs 2 repository secrets: SUPABASE_DB_URL and BACKUP_PASSPHRASE (see docs/RELEASE_GUIDE.md).
+on:
+  schedule:
+    - cron: '0 22 * * 5'     # every Friday 22:00 UTC (= Saturday 04:00 in Bangladesh)
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop early if secrets are missing
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PP: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PP" ]; then echo "::error::Add SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets"; exit 1; fi
+
+      - name: Dump the data (public tables + login users)
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          docker run --rm postgres:17-alpine pg_dump "$DB" --no-owner --no-privileges --schema=public > backup/public.sql
+          docker run --rm postgres:17-alpine pg_dump "$DB" --no-owner --no-privileges --data-only -t auth.users -t auth.identities > backup/auth_users.sql
+          ls -l backup
+
+      - name: Encrypt (the files contain customer data)
+        env:
+          PP: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          tar -cf - backup | gpg --symmetric --batch --yes --cipher-algo AES256 --passphrase "$PP" -o "shombol-db-$DATE.tar.gpg"
+          rm -rf backup
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: shombol-db-backup
+          path: shombol-db-*.tar.gpg
+          retention-days: 60
+          if-no-files-found: error

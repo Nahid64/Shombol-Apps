@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.diaryapps.app'
+    compileSdk 34
+
+    signingConfigs {
+        release {
+            // Filled only on GitHub Actions from repository secrets (see docs/RELEASE_GUIDE.md). Never commit a keystore.
+            if (System.getenv('KEYSTORE_FILE')) {
+                storeFile file(System.getenv('KEYSTORE_FILE'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId 'com.diaryapps.app'
+        minSdk 26
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName (System.getenv('VERSION_NAME') ?: '1.4.0')
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    // APK file name: SHOMBOL-debug.apk / SHOMBOL-release.apk
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "SHOMBOL-${variant.name}.apk"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -2,43 +2,43 @@ plugins {
     id 'com.android.application'
 }
 
+def envVersionCode = System.getenv('VERSION_CODE')
+def envVersionName = System.getenv('VERSION_NAME')
+def keystorePath = System.getenv('KEYSTORE_FILE')
+
 android {
-    namespace 'com.diaryapps.app'
+    namespace 'com.shombol.app'
     compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.shombol.app'
+        minSdk 21
+        targetSdk 34
+        versionCode (envVersionCode != null && envVersionCode.isInteger()) ? envVersionCode.toInteger() : 1
+        versionName (envVersionName != null && !envVersionName.trim().isEmpty()) ? envVersionName : '1.0'
+    }
 
     signingConfigs {
         release {
-            // Filled only on GitHub Actions from repository secrets (see docs/RELEASE_GUIDE.md). Never commit a keystore.
-            if (System.getenv('KEYSTORE_FILE')) {
-                storeFile file(System.getenv('KEYSTORE_FILE'))
-                storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS')
-                keyPassword System.getenv('KEY_PASSWORD')
+            if (keystorePath != null && !keystorePath.trim().isEmpty() && file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: ''
+                keyAlias System.getenv('KEY_ALIAS') ?: ''
+                keyPassword System.getenv('KEY_PASSWORD') ?: ''
             }
         }
-    }
-
-    defaultConfig {
-        applicationId 'com.diaryapps.app'
-        minSdk 26
-        targetSdk 34
-        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
-        versionName (System.getenv('VERSION_NAME') ?: '1.4.0')
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            if (System.getenv('KEYSTORE_FILE')) {
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePath != null && !keystorePath.trim().isEmpty() && file(keystorePath).exists()) {
                 signingConfig signingConfigs.release
             }
         }
-    }
-
-    // APK file name: SHOMBOL-debug.apk / SHOMBOL-release.apk
-    applicationVariants.all { variant ->
-        variant.outputs.all {
-            outputFileName = "SHOMBOL-${variant.name}.apk"
+        debug {
+            minifyEnabled false
         }
     }
 
@@ -46,4 +46,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 }

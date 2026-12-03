@@ -1,4 +1,4 @@
-package com.shombol-apps.app;
+package com.shombol.app;
 
 import android.app.Activity;
 import android.content.ContentValues;

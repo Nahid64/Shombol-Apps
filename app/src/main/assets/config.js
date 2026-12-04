@@ -6,7 +6,7 @@ window.APP_CONFIG = {
 
   // Login e-mail domain used behind the scenes (login looks like 8801XXXXXXXXX@this-domain). No e-mail is ever sent.
   // It must match the value of app_config.auth_domain in Supabase (see supabase/shombol_v3.sql).
-  AUTH_DOMAIN: "phone.shombol.app",
+  AUTH_DOMAIN: "nahid64.github.io/Shombol-Apps",
 
   // Where customers send the subscription payment
   PAYMENT_NUMBERS: { bKash: "01756475499", Nagad: "01756475499" },

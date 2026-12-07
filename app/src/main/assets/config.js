@@ -4,9 +4,8 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://rlwlrchdwclbishenmvq.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_5jP0JFQdc8r7dGnhVYI7pg_A_FQhxqE",
 
-  // Login e-mail domain used behind the scenes (login looks like 8801XXXXXXXXX@this-domain). No e-mail is ever sent.
-  // It must match the value of app_config.auth_domain in Supabase (see supabase/shombol_v3.sql).
-  AUTH_DOMAIN: "nahid64.github.io/Shombol-Apps",
+  // Fallback only: the real login-address setting is read from Supabase (table app_config) when the app opens.
+  AUTH_DOMAIN: "gmail.com",
 
   // Where customers send the subscription payment
   PAYMENT_NUMBERS: { bKash: "01756475499", Nagad: "01756475499" },

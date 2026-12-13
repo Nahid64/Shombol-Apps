@@ -70,6 +70,18 @@ header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #splash{position:fixed;inset:0;background:#F7F4EB;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .35s}#splash.hide{opacity:0;pointer-events:none}
 #splash img{width:270px;max-width:72%;height:auto}#splash .sb{font-size:22px;color:#0d5794;margin-top:4px}
 .banner.def{background:#F7F4EB;color:#153C64;align-items:center;justify-content:space-between;padding:0 14px}.banner.def .bn{background:none;padding:0;width:auto;flex:1}.banner.def .bm{height:78px;width:78px;order:2}
+
+#picker{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:7}#picker.open{display:flex}
+.pk-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--card);border-bottom:1px solid var(--line)}.pk-head h3{margin:0;font-size:18px}
+.pk-search{padding:10px 14px 0}.pk-list{flex:1;overflow:auto;padding:10px 14px}
+.pk-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.pk-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.pk-img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--pri2);flex:0 0 auto}.pk-qty{width:72px;text-align:center;font-size:18px;padding:8px}
+.pk-sub{margin:-2px 0 8px 18px;border-left:3px solid var(--pri2);padding-left:8px}
+.inv .r1,.inv .r2,.inv .r3{display:flex;justify-content:space-between;align-items:center;gap:8px}.inv .r2{margin-top:6px}.inv .r3{margin-top:4px;font-size:13px}.inv .l{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.inv .rr{text-align:right}.inv .nm{font-size:16px}
+.chp{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:#e6eef7;color:#245}
+.chp.pending{background:#fdf0cf;color:#8a5a00}.chp.confirmed{background:#dff3e4;color:#17663a}.chp.cancelled{background:#e8e8e8;color:#555}
+.chp.pay-unpaid{background:#fde0e2;color:#a3202c}.chp.pay-partial{background:#fdf0cf;color:#8a5a00}.chp.pay-paid{background:#dff3e4;color:#17663a}
 </style>
 </head>
 <body>
@@ -78,7 +90,7 @@ header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <main id="main"></main>
   <nav id="nav"></nav>
 </div>
-<div id="splash"><img src="logo_full.png" alt="SHOMBOL"><div class="sb">সম্বল</div></div><div id="auth"></div><div id="modal"></div><div id="toast"></div>
+<div id="splash"><img src="logo_full.png" alt="SHOMBOL"><div class="sb">সম্বল</div></div><div id="picker"></div><div id="auth"></div><div id="modal"></div><div id="toast"></div>
 
 <script src="config.js"></script>
 <script>
@@ -88,7 +100,7 @@ let CS='off',_dirty=false,_cbusy=false,_sig='',_lastTry=0;
 const T={
 en:{stock:'Stock',ledger:'Ledger',invoice:'Invoice',customers:'Customers',more:'More',search:'Search products',addProduct:'Add product',editProduct:'Edit product',name:'Name',category:'Category',buy:'Purchase price',sell:'Selling price',profit:'Profit',margin:'Margin',qty:'Quantity',weight:'Weight (kg)',size:'Size',courierNote:'Courier notes',save:'Save',cancel:'Cancel',close:'Close',stockIn:'Stock in',stockOut:'Stock out',edit:'Edit',del:'Delete',low:'Low stock',out:'Out of stock',today:'Today',d7:'7 days',d30:'30 days',d90:'90 days',all:'All time',sales:'Sales / income',expenses:'Expenses / stock-in',netProfit:'Net profit',balance:'Cash balance',capital:'Stock capital',target:'Target profit',daily:'Daily',monthly:'Monthly',yearly:'Yearly',period:'Period',addIncome:'Add income',addExpense:'Add expense',amount:'Amount',note:'Note',entries:'Entries',customer:'Customer',phone:'Phone',address:'Address',addItem:'Add product to invoice',delivery:'Delivery charge',subtotal:'Subtotal',total:'Total',preview:'Preview',saveInv:'Save invoice & stock out',courier:'Add to Courier',share:'Share',language:'Language',categories:'Categories',subscription:'Subscription',plan:'Plan',status:'Status',active:'Active',expired:'Expired',trial:'Free trial',free:'Free',proPlan:'Pro',daysLeft:'days left',choose:'Choose',renew:'Renew',current:'Current plan',proOnly:'This feature needs the Pro plan.',upgrade:'View plans',noStock:'Not enough stock',noItems:'Add at least one product',noProducts:'No products yet. Add your first product.',noCust:'No customers yet.',noTx:'No entries in this period.',addCust:'Add customer',walkin:'Walk-in customer',pastInv:'Past invoices',invoiceNo:'Invoice',items:'Items',saved:'Saved',targetMargin:'Target profit margin %',addCat:'Add category',monthlyP:'Monthly',yearlyP:'Yearly',perMonth:'/ month',perYear:'/ year',demoBilling:'Demo billing: plan is activated on this device only. Connect Google Play Billing or your backend in Billing.purchase().',feat:'Plan features',f1:'Products',f2:'Invoices',f3:'Ledger history',f4:'Courier option',unlimited:'Unlimited',cancelSub:'Switch to Free',courierSoon:'Courier booking is not configured yet. This button is ready to connect to a courier service later.',notConfigured:'Not configured',expires:'Expires',backup:'Everything is stored on this phone.',more1:'Settings & subscription',confirmDel:'Delete this item?',totalWeight:'Total weight',sizes:'Sizes',selectCust:'Select customer'},
 bn:{stock:'স্টক',ledger:'হিসাব',invoice:'ইনভয়েস',customers:'কাস্টমার',more:'আরও',search:'পণ্য খুঁজুন',addProduct:'পণ্য যোগ করুন',editProduct:'পণ্য সম্পাদনা',name:'নাম',category:'ক্যাটাগরি',buy:'ক্রয়মূল্য',sell:'বিক্রয়মূল্য',profit:'লাভ',margin:'মার্জিন',qty:'পরিমাণ',weight:'ওজন (কেজি)',size:'সাইজ',courierNote:'কুরিয়ার নোট',save:'সংরক্ষণ',cancel:'বাতিল',close:'বন্ধ',stockIn:'স্টক ইন',stockOut:'স্টক আউট',edit:'এডিট',del:'মুছুন',low:'স্টক কম',out:'স্টক শেষ',today:'আজ',d7:'৭ দিন',d30:'৩০ দিন',d90:'৯০ দিন',all:'সব সময়',sales:'বিক্রি / আয়',expenses:'খরচ / স্টক-ইন',netProfit:'নিট লাভ',balance:'ক্যাশ ব্যালেন্স',capital:'স্টক মূলধন',target:'লক্ষ্য লাভ',daily:'দৈনিক',monthly:'মাসিক',yearly:'বার্ষিক',period:'সময়',addIncome:'আয় যোগ',addExpense:'খরচ যোগ',amount:'টাকা',note:'নোট',entries:'লেনদেন',customer:'কাস্টমার',phone:'ফোন',address:'ঠিকানা',addItem:'ইনভয়েসে পণ্য যোগ করুন',delivery:'ডেলিভারি চার্জ',subtotal:'সাবটোটাল',total:'মোট',preview:'প্রিভিউ',saveInv:'ইনভয়েস সেভ ও স্টক আউট',courier:'কুরিয়ারে যোগ করুন',share:'শেয়ার',language:'ভাষা',categories:'ক্যাটাগরি',subscription:'সাবস্ক্রিপশন',plan:'প্ল্যান',status:'অবস্থা',active:'সক্রিয়',expired:'মেয়াদ শেষ',trial:'ফ্রি ট্রায়াল',free:'ফ্রি',proPlan:'প্রো',daysLeft:'দিন বাকি',choose:'বেছে নিন',renew:'রিনিউ',current:'বর্তমান প্ল্যান',proOnly:'এই ফিচারের জন্য প্রো প্ল্যান লাগবে।',upgrade:'প্ল্যান দেখুন',noStock:'পর্যাপ্ত স্টক নেই',noItems:'কমপক্ষে একটি পণ্য যোগ করুন',noProducts:'এখনও কোনো পণ্য নেই। প্রথম পণ্য যোগ করুন।',noCust:'এখনও কোনো কাস্টমার নেই।',noTx:'এই সময়ে কোনো লেনদেন নেই।',addCust:'কাস্টমার যোগ',walkin:'সরাসরি ক্রেতা',pastInv:'আগের ইনভয়েস',invoiceNo:'ইনভয়েস',items:'পণ্য',saved:'সংরক্ষিত',targetMargin:'লক্ষ্য লাভের হার %',addCat:'ক্যাটাগরি যোগ',monthlyP:'মাসিক',yearlyP:'বার্ষিক',perMonth:'/ মাস',perYear:'/ বছর',demoBilling:'ডেমো বিলিং: প্ল্যান শুধু এই ফোনে চালু হয়। Billing.purchase() এ Google Play Billing বা আপনার ব্যাকএন্ড যুক্ত করুন।',feat:'প্ল্যানের সুবিধা',f1:'পণ্য',f2:'ইনভয়েস',f3:'হিসাবের ইতিহাস',f4:'কুরিয়ার অপশন',unlimited:'সীমাহীন',cancelSub:'ফ্রি-তে ফিরুন',courierSoon:'কুরিয়ার বুকিং এখনও কনফিগার করা হয়নি। পরে কুরিয়ার সার্ভিসের সাথে যুক্ত করার জন্য বাটনটি প্রস্তুত।',notConfigured:'কনফিগার করা নেই',expires:'মেয়াদ',backup:'সব তথ্য এই ফোনেই সংরক্ষিত।',more1:'সেটিংস ও সাবস্ক্রিপশন',confirmDel:'এটি মুছে ফেলবেন?',totalWeight:'মোট ওজন',sizes:'সাইজ',selectCust:'কাস্টমার বাছুন'}};
-Object.assign(T.en,{updAvail:'Update available',updNow:'Download update',more:'Settings',business:'Shop details',shopName:'Shop name',searchCust:'Search customers',custHint:'Customers are saved automatically when you save an invoice. Add one by hand only for regular buyers.',invCount:'invoices',billed:'billed',newInvoice:'New invoice',editCust:'Edit customer',
+Object.assign(T.en,{plan_m1:'1 Month',addProducts:'Add products',searchProducts:'Search products',variationsWord:'variations',inStock:'in stock',select:'Select',pcsAdded:'pcs added',done:'Done',selectedItems:'Selected items',pcs:'pcs',codShort:'COD',paidChip:'Paid',stUrlHint:'Check the API base URL in Courier settings. Leave it empty to use the default (https://portal.packzy.com/api/v1).',updAvail:'Update available',updNow:'Download update',more:'Settings',business:'Shop details',shopName:'Shop name',searchCust:'Search customers',custHint:'Customers are saved automatically when you save an invoice. Add one by hand only for regular buyers.',invCount:'invoices',billed:'billed',newInvoice:'New invoice',editCust:'Edit customer',
 courierSettings:'Courier settings',courierHelp:'Enter the details from your courier merchant account. They are stored only on this phone. Check your courier\'s API guide for the exact URL.',configured:'Configured',setup:'Set up',showSecrets:'Show secrets',clear:'Clear',
 print:'Print',png:'Image',pdf:'PDF',savedTo:'Saved to',failed:'Could not save',saveFirst:'Save the invoice first',invoiceTitle:'INVOICE',billTo:'Bill to',desc:'Description',unitPrice:'Price',thanks:'Thank you for your business.',sign:'Authorized signature',
 parcel:'Parcel details',cod:'Cash to collect (COD)',tracking:'Tracking / consignment ID',saveBooking:'Save courier booking',courierNote2:'Your courier credentials are saved. Sending parcels automatically through the courier API is not connected yet, so enter the tracking ID by hand for now.',courierLbl:'Courier',
@@ -96,7 +108,7 @@ payTo:'Send money to',sendExact:'Send exactly',copy:'Copy',copied:'Number copied
 payNote:'Copy the TrxID from your payment SMS. Your plan stays Free until our team confirms the payment.',submitPay:'Submit payment',pending:'Pending',pendingMsg:'Payment submitted. Waiting for approval.',pendingTitle:'Waiting for approval',pendingBody:'Your plan stays Free until the payment is confirmed.',
 notSent:'Not sent yet. It will be sent automatically when you are online.',rejected:'Rejected',rejectedBody:'Your last payment was not approved.',checkStatus:'Check status',statusUpdated:'Status updated',invalidNumber:'Enter a valid mobile number like 01XXXXXXXXX',invalidTrx:'Enter the Transaction ID (letters and numbers only)',invalidAmt:'Enter the amount you sent',
 notSetup:'Payment service is not set up yet.',netErr:'No internet connection.',netSaved:'No internet. Request saved and will be sent automatically.',trxUsed:'This Transaction ID was already used.',pendingExists:'You already have a pending request.',accountId:'Account ID',support:'Support',included:'Included'});
-Object.assign(T.bn,{updAvail:'আপডেট পাওয়া যাচ্ছে',updNow:'আপডেট নামান',more:'সেটিংস',business:'দোকানের তথ্য',shopName:'দোকানের নাম',searchCust:'কাস্টমার খুঁজুন',custHint:'ইনভয়েস সেভ করলে কাস্টমার নিজে থেকেই সংরক্ষিত হয়। নিয়মিত ক্রেতাদের জন্য শুধু প্রয়োজনে হাতে যোগ করুন।',invCount:'টি ইনভয়েস',billed:'মোট বিল',newInvoice:'নতুন ইনভয়েস',editCust:'কাস্টমার এডিট',
+Object.assign(T.bn,{plan_m1:'১ মাস',addProducts:'প্রোডাক্ট যোগ করুন',searchProducts:'প্রোডাক্ট খুঁজুন',variationsWord:'টি ভ্যারিয়েশন',inStock:'স্টকে আছে',select:'বাছুন',pcsAdded:'পিস যোগ হয়েছে',done:'সম্পন্ন',selectedItems:'বাছাই করা পণ্য',pcs:'পিস',codShort:'COD',paidChip:'পরিশোধিত',stUrlHint:'কুরিয়ার সেটিংসে API base URL ঠিক আছে কি না দেখুন। ফাঁকা রাখলে ডিফল্ট (https://portal.packzy.com/api/v1) ব্যবহার হবে।',updAvail:'আপডেট পাওয়া যাচ্ছে',updNow:'আপডেট নামান',more:'সেটিংস',business:'দোকানের তথ্য',shopName:'দোকানের নাম',searchCust:'কাস্টমার খুঁজুন',custHint:'ইনভয়েস সেভ করলে কাস্টমার নিজে থেকেই সংরক্ষিত হয়। নিয়মিত ক্রেতাদের জন্য শুধু প্রয়োজনে হাতে যোগ করুন।',invCount:'টি ইনভয়েস',billed:'মোট বিল',newInvoice:'নতুন ইনভয়েস',editCust:'কাস্টমার এডিট',
 courierSettings:'কুরিয়ার সেটিংস',courierHelp:'আপনার কুরিয়ার মার্চেন্ট অ্যাকাউন্টের তথ্য দিন। তথ্য শুধু এই ফোনে থাকে। সঠিক URL এর জন্য কুরিয়ারের API গাইড দেখুন।',configured:'কনফিগার করা',setup:'সেট আপ',showSecrets:'গোপন তথ্য দেখান',clear:'মুছুন',
 print:'প্রিন্ট',png:'ছবি',pdf:'পিডিএফ',savedTo:'সংরক্ষিত হয়েছে',failed:'সংরক্ষণ করা যায়নি',saveFirst:'আগে ইনভয়েস সেভ করুন',invoiceTitle:'ইনভয়েস',billTo:'বিল প্রাপক',desc:'বিবরণ',unitPrice:'দাম',thanks:'আপনার কেনাকাটার জন্য ধন্যবাদ।',sign:'অনুমোদিত স্বাক্ষর',
 parcel:'পার্সেলের তথ্য',cod:'আদায়যোগ্য টাকা (COD)',tracking:'ট্র্যাকিং / কনসাইনমেন্ট আইডি',saveBooking:'কুরিয়ার বুকিং সেভ করুন',courierNote2:'আপনার কুরিয়ারের তথ্য সংরক্ষিত আছে। কুরিয়ার API দিয়ে স্বয়ংক্রিয় পার্সেল পাঠানো এখনও যুক্ত হয়নি, তাই আপাতত ট্র্যাকিং আইডি হাতে লিখুন।',courierLbl:'কুরিয়ার',
@@ -174,7 +186,7 @@ const $=s=>document.querySelector(s);
 let S=JSON.parse(localStorage.getItem(LS)||'null')||{lang:'en',margin:20,cats:['General','Clothing','Grocery','Electronics'],products:[],customers:[],txns:[],invoices:[],seq:1,
   sub:{v3:1,code:'',status:'none',started:0,expires:0}};
 const save=()=>{try{const g=dsig();if(!_sig)_sig=g;else if(g!==_sig){_sig=g;S.dirty=true;_dirty=true}localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(!window._qw){window._qw=1;setTimeout(()=>{window._qw=0;try{toast(t('storageFull'))}catch(x){}},0)}}};
-S.biz=S.biz||{name:'',phone:'',addr:''};S.biz.logo=S.biz.logo||'';S.acct=S.acct||null;S.costs=S.costs||[];S.slog=S.slog||[];S.invoices.forEach(v=>{if(!v.status)v.status='confirmed'});S.couriers=S.couriers||{};S.req=S.req||null;S.dev=S.dev||'';
+S.biz=S.biz||{name:'',phone:'',addr:''};S.biz.logo=S.biz.logo||'';S.acct=S.acct||null;S.costs=S.costs||[];S.slog=S.slog||[];S.invoices.forEach(v=>{if(!v.status)v.status='confirmed'});S.invoices.forEach(v=>{if(v.status==='pending'&&v.no&&!v.cts)v.no=null});S.couriers=S.couriers||{};S.req=S.req||null;S.dev=S.dev||'';
 if(!S.sub||!S.sub.v3)S.sub={v3:1,code:'',status:'none',started:0,expires:0}; // plans now come from the server
 if(S.acct&&S.acct.v!==4)S.acct=null; // old login sessions are not valid any more
 const uid=()=>S.seq++;
@@ -185,7 +197,7 @@ const LOW=5;
 
 /* ---------- subscription model ---------- */
 const CFG=window.APP_CONFIG||{};
-let PLANS={trial:{title:'Free Trial',days:14,price:0,trial:true},m3:{title:'3 Months',days:90,price:499},m6:{title:'6 Months',days:180,price:799},y1:{title:'1 Year',days:365,price:1899}};
+let PLANS={trial:{title:'Free Trial',days:14,price:0,trial:true},m1:{title:'1 Month',days:30,price:199},m3:{title:'3 Months',days:90,price:499},y1:{title:'1 Year',days:365,price:1899}};
 const LIM={};
 function uuid(){return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?r:(r&3|8)).toString(16)})}
 if(!S.dev){S.dev=uuid();save()}
@@ -394,7 +406,7 @@ function closeM(){$('#modal').classList.remove('open')}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
 function go(k){tab=k;view=null;render()}
 function openView(v){tab='more';view=v;render()}
-window.onBack=()=>{if($('#modal').classList.contains('open')){if(!lockM)closeM();return true}if($('#auth').classList.contains('open'))return false;if(view){view=view.indexOf('courier:')===0?'courier':null;render();return true}if(tab!=='home'){go('home');return true}return false};
+window.onBack=()=>{if($('#modal').classList.contains('open')){if(!lockM)closeM();return true}if($('#picker').classList.contains('open')){pkClose();return true}if($('#auth').classList.contains('open'))return false;if(view){view=view.indexOf('courier:')===0?'courier':null;render();return true}if(tab!=='home'){go('home');return true}return false};
 $('#langBtn').onclick=()=>{S.lang=S.lang==='en'?'bn':'en';save();render()};
 $('#modal').onclick=e=>{if(e.target.id==='modal'&&!lockM)closeM()};
 
@@ -647,13 +659,13 @@ function vInvoice(){({new:ivNew,list:ivList,par:ivPar})[S.iv||'new']()}
 function ivNew(){
   const c=tot(D),ed=D.editId?S.invoices.find(x=>x.id===D.editId):null;
   const w0=D.items.reduce((s,i)=>{const p=S.products.find(x=>x.id===i.pid);return s+(p&&!i.one?(+p.weight||0)*i.qty:0)},0),pk=packW(w0);
-  $('#main').innerHTML=ivSeg()+(ed?`<div class="card" style="background:var(--warnbg);border-color:var(--amb)">✎ ${t('editing')} #${ed.no}</div>`:'')+
+  $('#main').innerHTML=ivSeg()+(ed?`<div class="card" style="background:var(--warnbg);border-color:var(--amb)">✎ ${t('editing')} ${noL(ed)}</div>`:'')+
   `<div class="card"><div class="btns" style="margin:0 0 4px"><button class="btn sm ghost" onclick="custPick()">👥 ${t('customer')}</button><button class="btn sm ghost" onclick="qFillDlg()">📋 ${t('quickFill')}</button><button class="btn sm ghost" onclick="histCheck(D.phone)">🔎 ${t('historyCheck')}</button></div>
   <label>${t('name')}<input value="${esc(D.cust)}" onchange="D.cust=this.value"></label>
   <div class="row"><label>${t('phone')}<input type="tel" value="${esc(D.phone)}" onchange="D.phone=this.value"></label><label>${t('altPhone')}<input type="tel" value="${esc(D.alt)}" onchange="D.alt=this.value"></label></div>
   <label>${t('address')}<input value="${esc(D.addr)}" onchange="D.addr=this.value"></label>
   <label>${t('note')}<input value="${esc(D.note)}" onchange="D.note=this.value"></label></div>
-  <div class="card"><label style="margin-top:0">${t('addItem')}<select onchange="addItem(this.value);this.value=''"><option value="">＋</option>${S.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.sell)} (${p.qty})</option>`).join('')}</select></label>
+  <div class="card"><button class="btn" style="width:100%" onclick="pickItems()">＋ ${t('addProducts')}</button>
   <div class="btns" style="margin:6px 0 0"><button class="btn sm ghost" onclick="oneTimeDlg()">＋ ${t('oneTime')}</button></div>
   ${D.items.map((i,ix)=>{const p=S.products.find(x=>x.id===i.pid);if(!p&&!i.one)return'';return`<div class="between" style="margin-top:10px;align-items:flex-end"><div style="flex:1"><div class="b">${esc(i.one?i.name:itemName({name:p.name,var:i.var}))}</div><div class="mut">${i.one?t('oneTime'):(p.weight?p.weight+' kg':'')+(p.size?' · '+esc(p.size):'')}</div></div>
   <label style="margin:0;width:92px">${t('unitPrice')}<input type="number" inputmode="decimal" value="${i.price}" onchange="setPrice(${ix},this.value)"></label>
@@ -685,6 +697,7 @@ function snapshot(){
     weight:w0+pk,pack:pk,sizes:[...new Set(items.map(i=>i.size).filter(Boolean))].join(', '),
     biz:{name:S.biz.name,phone:S.biz.phone,addr:S.biz.addr,tagline:S.biz.tagline||'',merchant:S.biz.merchant||''},items};
 }
+const noL=v=>v&&v.no?'#'+v.no:'#—';
 const nextNo=()=>Math.max((+S.invStart||1001)-1,...S.invoices.map(v=>+v.no||0))+1;
 const stockShort=items=>{for(const i of items){if(i.one)continue;const p=S.products.find(x=>x.id===i.pid);if(!p||availQ(p,i.var)<i.qty)return p?itemName({name:p.name,var:i.var}):'?'}return null};
 function commitInv(status){if(!guard())return;
@@ -692,7 +705,7 @@ function commitInv(status){if(!guard())return;
   const ed=D.editId?S.invoices.find(x=>x.id===D.editId):null;
   const snap=snapshot();
   if(status==='confirmed'){const bad=stockShort(snap.items);if(bad)return toast(`${t('noStock')}: ${bad}`)}
-  let v;if(ed){Object.assign(ed,snap);v=ed}else{v={id:uid(),no:nextNo(),ts:Date.now(),...snap};S.invoices.push(v)}
+  let v;if(ed){Object.assign(ed,snap);v=ed}else{v={id:uid(),no:null,ts:Date.now(),...snap};S.invoices.push(v)}
   v.status='pending';v.custId=upsertCust(v);
   if(status==='confirmed')confirmInv(v.id,true);
   D=newDraft();save();render();showInv(v.id);
@@ -700,8 +713,9 @@ function commitInv(status){if(!guard())return;
 function confirmInv(id,silent){if(!guard())return;
   const v=S.invoices.find(x=>x.id===id);if(!v||v.status==='confirmed')return false;
   const bad=stockShort(v.items);if(bad){toast(`${t('noStock')}: ${bad}`);return false}
+  if(!v.no)v.no=v.keepNo||nextNo();delete v.keepNo; // the serial number is given only when the invoice is confirmed
   let cogs=0;v.items.forEach(i=>{if(i.one){cogs+=(+i.cost||0)*i.qty;return}const p=S.products.find(x=>x.id===i.pid);adjQ(p,i.var,-i.qty);i.cost=p.buy;cogs+=p.buy*i.qty;logMove(p,-i.qty,'invoice',{ref:'#'+v.no,v:i.var})});
-  const T=tot(v);S.txns.push({id:uid(),ts:Date.now(),type:'income',kind:'invoice',inv:v.id,amt:T.sub-T.disc,cogs,note:`${t('invoiceNo')} #${v.no}`});
+  const T=tot(v);S.txns.push({id:uid(),ts:Date.now(),type:'income',kind:'invoice',inv:v.id,amt:T.sub-T.disc,cogs,note:`${t('invoiceNo')} ${noL(v)}`});
   v.status='confirmed';v.cts=Date.now();save();
   if(!silent){render();showInv(id)}
   return true;
@@ -715,7 +729,7 @@ function editInv(id){if(!guard())return;
   const v=S.invoices.find(x=>x.id===id);
   const go2=()=>{D=newDraft({cust:v.cust,phone:v.phone,alt:v.alt||'',addr:v.addr,note:v.note||'',delivery:v.delivery,discount:v.discount||0,advance:v.advance||0,editId:id,
     items:v.items.filter(i=>i.one||S.products.some(p=>p.id===i.pid)).map(i=>({pid:i.pid,qty:i.qty,price:i.price,var:i.var||'',one:!!i.one,name:i.name,cost:i.cost}))});S.iv='new';closeM();go('invoice')};
-  if(v.status==='confirmed')ask(t('movePendingAsk'),()=>{revertInv(v);v.status='pending';save();go2()},null,t('yesMove'),t('no'));else go2();
+  if(v.status==='confirmed')ask(t('movePendingAsk'),()=>{revertInv(v);v.keepNo=v.no;v.no=null;v.status='pending';save();go2()},null,t('yesMove'),t('no'));else go2();
 }
 function upsertCust(v){ // customers are created automatically from invoices
   const nm=v.cust,ph=v.phone;if(!nm&&!ph)return 0;
@@ -729,7 +743,7 @@ function upsertCust(v){ // customers are created automatically from invoices
 function paperHTML(v,rc){
   const b=(v.biz&&v.biz.name)?v.biz:S.biz,lg=S.biz.logo,T=tot(v),st=v.status||'confirmed',trk=v.courier&&v.courier.tracking;
   return`<div class="paper${rc?' rc':''}"><div class="ph"><div class="brand">${lg?`<img class="lg" src="${lg}">`:''}<div><div class="shop">${esc(b.name||BRAND)}</div>${b.tagline?`<div class="tg">${esc(b.tagline)}</div>`:''}<div class="sm">${esc(b.addr||'')}${b.addr&&b.phone?'<br>':''}${esc(b.phone||'')}</div></div></div>
-  <div class="ti"><div class="inv-t">${t('invoiceTitle')}</div><div class="sm">${t('invNoLbl')}: ${v.no?'#'+v.no:'DRAFT'}<br>${fdate(v.ts||Date.now())}${b.merchant?`<br>${t('merchantId')}: ${esc(b.merchant)}`:''}${trk?`<br>${t('parcelId')}: ${esc(trk)}`:''}</div>${st!=='confirmed'?`<div class="stamp ${st==='cancelled'?'cx':''}">${stT(st).toUpperCase()}</div>`:(payState(v)==='partial'?`<div class="stamp">${t('stPartial').toUpperCase()}</div>`:'')}</div></div><div class="rule"></div>
+  <div class="ti"><div class="inv-t">${t('invoiceTitle')}</div><div class="sm">${t('invNoLbl')}: ${v.no?'#'+v.no:(v.id?'PENDING':'DRAFT')}<br>${fdate(v.ts||Date.now())}${b.merchant?`<br>${t('merchantId')}: ${esc(b.merchant)}`:''}${trk?`<br>${t('parcelId')}: ${esc(trk)}`:''}</div>${st!=='confirmed'?`<div class="stamp ${st==='cancelled'?'cx':''}">${stT(st).toUpperCase()}</div>`:(payState(v)==='partial'?`<div class="stamp">${t('stPartial').toUpperCase()}</div>`:'')}</div></div><div class="rule"></div>
   <div class="pb"><div><div class="lb">${t('billTo')}</div><b style="font-size:16px">${esc(v.cust||t('walkin'))}</b><div class="sm">${esc(v.phone||'')}${v.alt?' / '+esc(v.alt):''}${(v.phone||v.alt)&&v.addr?'<br>':''}${esc(v.addr||'')}</div></div>
   <div class="sm" style="text-align:right">${t('totalWeight')}: ${(+v.weight||0).toFixed(2)} kg${v.sizes?'<br>'+t('sizes')+': '+esc(v.sizes):''}</div></div>
   <table class="it"><thead><tr><th>${t('sl')}</th><th>${t('desc')}</th><th>${t('qty')}</th><th>${t('unitPrice')}</th><th>${t('total')}</th></tr></thead><tbody>
@@ -773,7 +787,7 @@ function drawInvoice(v){
   let y=P+54;if(b.tagline){x.font=F(14,'normal','italic');x.fillStyle='#555';x.fillText(fit(b.tagline,430-(nx-P)),nx,y);y+=22}
   x.font=F(15);x.fillStyle='#444';wrap(b.addr,430-(nx-P),2).forEach(l=>{x.fillText(l,nx,y);y+=20});if(b.phone)x.fillText(b.phone,nx,y);
   x.textAlign='right';x.fillStyle='#111';x.font=F(32,'bold');x.fillText(t('invoiceTitle'),W-P,P+30);
-  x.font=F(15);x.fillStyle='#444';let ry=P+56;const meta=[`${t('invNoLbl')}: ${v.no?'#'+v.no:'DRAFT'}`,fdate(v.ts||Date.now())];
+  x.font=F(15);x.fillStyle='#444';let ry=P+56;const meta=[`${t('invNoLbl')}: ${v.no?'#'+v.no:(v.id?'PENDING':'DRAFT')}`,fdate(v.ts||Date.now())];
   if(b.merchant)meta.push(`${t('merchantId')}: ${b.merchant}`);if(v.courier&&v.courier.tracking)meta.push(`${t('parcelId')}: ${v.courier.tracking}`);
   meta.forEach(m=>{x.fillText(fit(m,300),W-P,ry);ry+=22});
   x.fillStyle='#111';x.fillRect(P,176,W-2*P,3);x.fillRect(P,183,W-2*P,1);
@@ -827,12 +841,21 @@ function ivList(){
 }
 function ivFiltered(){
   const f=S.ivf,q=(f.q||'').toLowerCase(),b=rgBounds(f.rg);
-  return S.invoices.filter(v=>invMatch(v,f.st)&&inR(v.ts,b)&&(!q||(String(v.no)+v.cust+v.phone).toLowerCase().includes(q))).sort((a,c)=>c.ts-a.ts);
+  return S.invoices.filter(v=>invMatch(v,f.st)&&inR(v.ts,b)&&(!q||((v.no||'')+' '+(v.cust||'')+' '+(v.phone||'')+' '+((v.courier&&v.courier.tracking)||'')).toLowerCase().includes(q))).sort((a,c)=>c.ts-a.ts);
 }
 function ilist(){
   const l=ivFiltered();
-  $('#ilist').innerHTML=l.length?l.map(v=>{const st=v.status||'confirmed',T=tot(v);
-    return`<div class="card between" onclick="${selMode?`toggleOne(${v.id})`:`showInv(${v.id})`}">${selMode?`<span style="font-size:20px;margin-right:8px">${SEL.includes(v.id)?'☑':'☐'}</span>`:''}<div style="flex:1"><div class="b">#${v.no} · ${esc(v.cust||t('walkin'))}</div><div class="mut">${fdate(v.ts)} · <span class="${st==='cancelled'?'red':st==='pending'?'':'ok'}">${stT(st)}</span>${st==='confirmed'&&payState(v)==='partial'?' · <b class="red">'+t('stPartial')+' ('+t('due')+' '+money(T.cod)+')</b>':''}${v.courier?' · 🚚':''}</div></div><b>${money(T.total)}</b></div>`}).join(''):`<div class="empty">${t('noInv')}</div>`;
+  $('#ilist').innerHTML=l.length?l.map(v=>{const T=tot(v),pid=v.courier&&v.courier.tracking;
+    return`<div class="card inv" onclick="${selMode?`toggleOne(${v.id})`:`showInv(${v.id})`}"><div class="r1"><div class="l">${selMode?`<span style="font-size:20px;margin-right:6px">${SEL.includes(v.id)?'☑':'☐'}</span>`:''}<b>${noL(v)}</b>${invChips(v)}</div><div class="rr"><b>${money(T.total)}</b> · ${t('codShort')} ${money(T.cod)}</div></div>
+    <div class="r2"><span class="nm">${esc(v.cust||t('walkin'))}</span><span class="mut">${fmtT(v.ts)} · ${fdate(v.ts)}</span></div>
+    ${(v.phone||pid)?`<div class="r3"><span class="mut">${v.phone?t('phone')+': '+esc(v.phone):''}</span><span class="mut">${pid?t('parcelId')+': '+esc(pid):''}</span></div>`:''}</div>`}).join(''):`<div class="empty">${t('noInv')}</div>`;
+}
+const fmtT=ts=>new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+function invChips(v){
+  const st=v.status||'confirmed',ps=payState(v),sc=`<span class="chp ${st}">${stT(st)}</span>`;
+  if(st==='cancelled')return sc;
+  const pc=`<span class="chp pay-${ps}">${ps==='paid'?t('paidChip'):ps==='partial'?t('stPartial'):t('due')}</span>`;
+  return ps==='partial'?pc+sc:sc+pc;
 }
 function toggleSel(){selMode=!selMode;SEL=[];render()}
 function toggleOne(id){SEL=SEL.includes(id)?SEL.filter(x=>x!==id):[...SEL,id];render()}
@@ -847,7 +870,7 @@ function ivPar(){
   if(k!=='waiting'&&stOK()&&!_stBusy&&Date.now()-(S.lastSt||0)>3e5&&conf.some(v=>v.courier&&v.courier.cid&&v.courier.status!=='delivered'))setTimeout(()=>stSyncAll(true),50);
   $('#main').innerHTML=ivSeg()+`<div class="chips">${PK.map(a=>`<button class="chip ${k===a?'on':''}" onclick="S.pk='${a}';save();render()">${t(PKL[a])} (${G[a].length})</button>`).join('')}</div>
   ${stOK()&&k!=='waiting'?`<div class="btns" style="margin:0 0 8px"><button class="btn sm ghost" onclick="stSyncAll()">↻ ${t('syncAll')}</button></div>`:''}
-  ${G[k].length?G[k].slice().sort((a,b)=>b.ts-a.ts).map(v=>{const T=tot(v),c=v.courier;return`<div class="card"><div class="between"><div><div class="b">#${v.no} · ${esc(v.cust||t('walkin'))}</div><div class="mut">${esc(v.phone||'')}${v.addr?' · '+esc(v.addr):''}</div>${c?`<div class="mut">🚚 ${esc(c.name)}${c.tracking?' · '+esc(c.tracking):''} · <b>${esc(courierStLbl(c))}</b></div>`:''}</div><div style="text-align:right"><div class="mut">${t('codAmount')}</div><b>${money(T.cod)}</b></div></div>
+  ${G[k].length?G[k].slice().sort((a,b)=>b.ts-a.ts).map(v=>{const T=tot(v),c=v.courier;return`<div class="card"><div class="between"><div><div class="b">${noL(v)} · ${esc(v.cust||t('walkin'))}</div><div class="mut">${esc(v.phone||'')}${v.addr?' · '+esc(v.addr):''}</div>${c?`<div class="mut">🚚 ${esc(c.name)}${c.tracking?' · '+esc(c.tracking):''} · <b>${esc(courierStLbl(c))}</b></div>`:''}</div><div style="text-align:right"><div class="mut">${t('codAmount')}</div><b>${money(T.cod)}</b></div></div>
   <div class="btns">${k==='waiting'?`<button class="btn sm amb" onclick="parAdd(${v.id})">🚚 ${t('courier')}</button>`:''}${c?`<button class="btn sm" onclick="pclDlg(${v.id})">${t('details')}</button>`:''}${PKNEXT[k]?`<button class="btn sm ghost" onclick="parSet(${v.id},'${PKNEXT[k]}')">→ ${t(PKNL[PKNEXT[k]])}</button>`:''}${k==='delivered'?`<button class="btn sm ghost" onclick="parSet(${v.id},'onway')">↺ ${t('pkOnway')}</button>`:''}<button class="btn sm ghost" onclick="copyText(parcelText(S.invoices.find(x=>x.id===${v.id})))">${t('copy')}</button><button class="btn sm ghost" onclick="showInv(${v.id})">${t('preview')}</button></div></div>`}).join(''):`<div class="empty">${t('noParcels')}</div>`}`;
 }
 const parcelText=v=>{const T=tot(v);return[v.cust||t('walkin'),[v.phone,v.alt].filter(Boolean).join(' / '),v.addr||'',`${t('codAmount')}: ${money(T.cod)}`,`${t('totalWeight')}: ${(+v.weight||0).toFixed(2)} kg`,v.note?`${t('note')}: ${v.note}`:''].filter(Boolean).join('\n')};
@@ -909,7 +932,7 @@ function custHist(id){
   const c=S.customers.find(x=>x.id===id),l=custInvs(c).sort((a,b)=>b.ts-a.ts),st=custStats(c);
   modal(`<h3>${esc(c.name)}</h3><div class="mut">${esc(c.phone||'')}${c.alt?' / '+esc(c.alt):''}<br>${esc(c.address||'')}</div>
   <div class="card" style="margin-top:10px"><div class="between"><span>${t('orderHistory')}</span><b>${st.n}</b></div><div class="between"><span>${t('billed')}</span><b>${money(st.sum)}</b></div></div>
-  ${l.length?l.map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">#${v.no}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join(''):`<div class="empty">${t('noInv')}</div>`}
+  ${l.length?l.map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">${noL(v)}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join(''):`<div class="empty">${t('noInv')}</div>`}
   <div class="btns"><button class="btn ghost" onclick="closeM()">${t('close')}</button></div>`);
 }
 
@@ -964,7 +987,7 @@ function custPick(){modal(`<h3>${t('customer')}</h3><input id="cp_q" placeholder
 function cpList(){const q=($('#cp_q').value||'').toLowerCase();$('#cp_l').innerHTML=S.customers.filter(c=>!q||(c.name+c.phone+(c.alt||'')+c.address).toLowerCase().includes(q)).map(c=>`<div class="card" onclick="closeM();pickCust(${c.id})"><div class="b">${esc(c.name)}</div><div class="mut">${esc(c.phone||'')}${c.address?' · '+esc(c.address):''}</div></div>`).join('')||`<div class="empty">${t('noCust')}</div>`}
 function varPick(id){const p=S.products.find(x=>x.id===id);modal(`<h3>${esc(p.name)}</h3><div class="mut">${t('variation')}</div>${p.vars.map((x,ix)=>`<div class="card between" onclick="closeM();addItem(${id},${ix})"><b>${esc(x.n)}</b><span class="tag ${x.q<=0?'r':''}">${x.q}</span></div>`).join('')}<div class="btns"><button class="btn ghost" onclick="closeM()">${t('cancel')}</button></div>`)}
 function oneTimeDlg(){modal(`<h3>${t('oneTime')}</h3><label>${t('name')}<input id="ot_n"></label><div class="row"><label>${t('unitPrice')}<input id="ot_p" type="number" inputmode="decimal"></label><label>${t('qty')}<input id="ot_q" type="number" inputmode="numeric" value="1"></label></div><label>${t('buy')} (${t('optional')})<input id="ot_c" type="number" inputmode="decimal"></label><div class="btns"><button class="btn ghost" onclick="closeM()">${t('cancel')}</button><button class="btn" onclick="oneTimeAdd()">${t('save')}</button></div>`)}
-function oneTimeAdd(){const n=$('#ot_n').value.trim(),p=parseFloat($('#ot_p').value),q=parseInt($('#ot_q').value)||1;if(!n)return $('#ot_n').focus();if(isNaN(p))return toast(t('amtReq'));D.items.push({pid:0,one:true,name:n,price:p,qty:q,cost:parseFloat($('#ot_c').value)||0,var:''});closeM();render()}
+function oneTimeAdd(){const n=$('#ot_n').value.trim(),p=parseFloat($('#ot_p').value),q=parseInt($('#ot_q').value)||1;if(!n)return $('#ot_n').focus();if(isNaN(p))return toast(t('amtReq'));D.items.push({pid:0,one:true,name:n,price:p,qty:q,cost:parseFloat($('#ot_c').value)||0,var:''});closeM();render();if($('#picker').classList.contains('open'))pkRender()}
 function qFillDlg(){modal(`<h3>📋 ${t('quickFill')}</h3><p class="mut">${t('quickHint')}</p><textarea id="qf_t" style="height:140px"></textarea><div class="btns"><button class="btn ghost" onclick="closeM()">${t('cancel')}</button><button class="btn" onclick="qFillGo()">${t('fill')}</button></div>`)}
 function qFillGo(){
   const bn='০১২৩৪৫৬৭৮৯',raw=$('#qf_t').value.replace(/[০-৯]/g,c=>bn.indexOf(c));
@@ -980,7 +1003,7 @@ function histCheck(ph){modal(`<h3>🔎 ${t('historyCheck')}</h3><label style="ma
 function histRun(){
   const ph=normPhone($('#hc_p').value);if(!/^01[3-9]\d{8}$/.test(ph))return toast(t('invalidNumber'));
   const l=S.invoices.filter(v=>normPhone(v.phone)===ph||normPhone(v.alt)===ph),c=k=>l.filter(v=>(v.status||'confirmed')===k).length,d=l.filter(v=>v.courier&&v.courier.status==='delivered').length;
-  $('#hc_r').innerHTML=l.length?`<div class="grid" style="margin-top:10px"><div class="stat"><small>${t('orders')}</small><b>${l.length}</b></div><div class="stat"><small>${t('stConfirmed')}</small><b class="ok">${c('confirmed')}</b></div><div class="stat"><small>${t('pkDelivered')}</small><b class="ok">${d}</b></div><div class="stat"><small>${t('stCancelled')}</small><b class="red">${c('cancelled')}</b></div></div>`+l.slice().sort((a,b)=>b.ts-a.ts).map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">#${v.no}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join(''):`<div class="empty">${t('noHistory')}</div>`;
+  $('#hc_r').innerHTML=l.length?`<div class="grid" style="margin-top:10px"><div class="stat"><small>${t('orders')}</small><b>${l.length}</b></div><div class="stat"><small>${t('stConfirmed')}</small><b class="ok">${c('confirmed')}</b></div><div class="stat"><small>${t('pkDelivered')}</small><b class="ok">${d}</b></div><div class="stat"><small>${t('stCancelled')}</small><b class="red">${c('cancelled')}</b></div></div>`+l.slice().sort((a,b)=>b.ts-a.ts).map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">${noL(v)}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join(''):`<div class="empty">${t('noHistory')}</div>`;
 }
 function vHome(){
   const conf=S.invoices.filter(v=>(v.status||'confirmed')==='confirmed'),pend=S.invoices.filter(v=>v.status==='pending');
@@ -991,12 +1014,12 @@ function vHome(){
   <div class="grid3">${tile('🧾',conf.length,t('stConfirmed'),"homeInv('confirmed')")}${tile('⏳',pend.length,t('stPending'),"homeInv('pending')")}${tile('📦',S.products.length,t('allProducts'),"S.cf='all';go('stock')")}${tile('⚠️',low,t('low'),"S.cf='low';go('stock')",low>0)}${tile('🚚',wait,t('pkWaiting'),"homePar('waiting')")}${tile('📮',par,t('parcels'),"homePar('entered')")}</div>
   <div class="grid"><div class="stat"><small>${t('today')} · ${t('revenue')}</small><b class="ok">${money(sT.rev)}</b></div><div class="stat"><small>${t('thisMonth')} · ${t('netProfit')}</small><b class="${sM.gross-cM>=0?'ok':'red'}">${money(sM.gross-cM)}</b></div></div>
   <h2>${t('quickAccess')}</h2><div class="btns" style="margin-top:0"><button class="btn" onclick="S.iv='new';go('invoice')">🧾 ${t('newInvoice')}</button><button class="btn ghost" onclick="go('stock');pForm()">＋ ${t('addProduct')}</button><button class="btn ghost" onclick="pickProd(id=>mv(id,'in'),t('stockIn'))">📥 ${t('stockIn')}</button><button class="btn ghost" onclick="S.lg='rep';go('ledger')">📊 ${t('reports')}</button><button class="btn ghost" onclick="stockLog()">📜 ${t('stockLog')}</button><button class="btn ghost" onclick="S.lg='cost';go('ledger')">💸 ${t('costs')}</button></div>
-  <h2 style="margin-top:14px">${t('recentInv')}</h2>${S.invoices.slice(-5).reverse().map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">#${v.no} · ${esc(v.cust||t('walkin'))}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join('')||`<div class="empty">${t('noInv')}</div>`}`;
+  <h2 style="margin-top:14px">${t('recentInv')}</h2>${S.invoices.slice(-5).reverse().map(v=>`<div class="card between" onclick="showInv(${v.id})"><div><div class="b">${noL(v)} · ${esc(v.cust||t('walkin'))}</div><div class="mut">${fdate(v.ts)} · ${stT(v.status||'confirmed')}</div></div><b>${money(tot(v).total)}</b></div>`).join('')||`<div class="empty">${t('noInv')}</div>`}`;
 }
 function homeInv(st){S.iv='list';S.ivf={st,rg:'all',q:''};go('invoice')}
 function homePar(k){S.iv='par';S.pk=k;go('invoice')}
 const stOK=()=>{const c=S.couriers.steadfast||{};return!!(c.key&&c.secret)};
-const stBase=()=>String((S.couriers.steadfast||{}).url||'https://portal.packzy.com/api/v1').trim().replace(/\/+$/,'');
+const stBase=()=>{let u=String((S.couriers.steadfast||{}).url||'').trim().replace(/\s+/g,'');if(!u)return'https://portal.packzy.com/api/v1';if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/\/+$/,'').replace(/\/(create_order|get_balance|status_by_cid\/[^\/]*|status_by_invoice\/[^\/]*|status_by_trackingcode\/[^\/]*)$/i,'').replace(/\/+$/,'');if(!/\/api\/v\d+$/i.test(u)&&!/\/api\//i.test(u))u+='/api/v1';return u};
 const stH=()=>({'Content-Type':'application/json',Accept:'application/json','Api-Key':S.couriers.steadfast.key,'Secret-Key':S.couriers.steadfast.secret});
 const ST_DONE=['delivered','partial_delivered','delivered_approval_pending','partial_delivered_approval_pending'];
 async function stTest(){
@@ -1013,7 +1036,7 @@ async function stBook(id){if(!guard())return;
   try{const r=await nfetch('POST',stBase()+'/create_order',stH(),JSON.stringify({invoice:String(v.no),recipient_name:v.cust||'Customer',recipient_phone:ph,recipient_address:String(v.addr).slice(0,250),cod_amount:tot(v).cod,note:String(v.note||'').slice(0,200)})),j=jparse(r.body);
     const c=j&&j.consignment;
     if(r.status===200&&c&&c.consignment_id){v.courier={id:'steadfast',name:'Steadfast',cid:c.consignment_id,tracking:c.tracking_code||String(c.consignment_id),track:c.tracking_code||'',status:'entered',raw:c.status||'in_review',ts:Date.now()};save();render();showInvObj(v);toast(t('booked'))}
-    else toast('Steadfast: '+((j&&j.message)||('HTTP '+r.status)))}
+    else{const msg=(j&&j.message)||('HTTP '+r.status);toast('Steadfast: '+msg+(/not be found|not found/i.test(msg)||r.status===404?' — '+t('stUrlHint'):''))}}
   catch(e){toast(t('stNet'))}
 }
 async function stStatus(v,silent){
@@ -1129,7 +1152,7 @@ function planCard(code){
   else act=`<button class="btn sm amb" onclick="payForm('${code}')">${x.code===code&&x.st==='active'?t('renew'):t('choose')}</button>`;
   return`<div class="card plan ${x.code===code&&x.st==='active'?'cur':''}"><div class="between"><div><div class="b">${planName(code)}</div><div>${money(p.price)} · ${p.days} ${t('daysWord')}</div></div>${act}</div></div>`;
 }
-const PLANS_FALL=c=>({m3:{price:499,days:90},m6:{price:799,days:180},y1:{price:1899,days:365}}[c]||{price:0,days:0});
+const PLANS_FALL=c=>({m1:{price:199,days:30},m3:{price:499,days:90},y1:{price:1899,days:365}}[c]||{price:0,days:0});
 async function histDlg(){
   modal(`<h3>🧾 ${t('subHistory')}</h3><div class="empty">${t('working')}</div>`);
   try{const r=await rpc('sm_history',{});
@@ -1215,7 +1238,7 @@ const invMatch=(v,k)=>k==='all'||(k==='partial'?((v.status||'confirmed')==='conf
 const allDues=()=>S.invoices.filter(v=>(v.status||'confirmed')==='confirmed').reduce((s,v)=>s+tot(v).cod,0);
 function payDlg(id){
   if(!guard())return;const v=S.invoices.find(x=>x.id===id),T=tot(v);
-  modal(`<h3>💵 ${t('receivePayment')} — #${v.no}</h3><div class="card"><div class="between"><span>${t('grandTotal')}</span><b>${money(T.total)}</b></div><div class="between"><span>${t('paidSoFar')}</span><b>${money(T.paid)}</b></div><div class="between"><span>${t('due')}</span><b class="red">${money(T.cod)}</b></div></div>
+  modal(`<h3>💵 ${t('receivePayment')} — ${noL(v)}</h3><div class="card"><div class="between"><span>${t('grandTotal')}</span><b>${money(T.total)}</b></div><div class="between"><span>${t('paidSoFar')}</span><b>${money(T.paid)}</b></div><div class="between"><span>${t('due')}</span><b class="red">${money(T.cod)}</b></div></div>
   <label>${t('amount')} ৳<input id="pm_a" type="number" inputmode="decimal" value="${T.cod}"></label><label>${t('note')}<input id="pm_n"></label>
   <div class="btns"><button class="btn ghost" onclick="showInv(${id})">${t('cancel')}</button><button class="btn" onclick="payGo(${id})">${t('save')}</button></div>`);
 }
@@ -1236,6 +1259,52 @@ async function checkUpdate(){
     S.updAt=Date.now();save();if(tab==='home')render()}catch(e){}
 }
 const updBanner=()=>S.upd?`<div class="card" style="background:var(--pri2);border-color:var(--pri)"><div class="between"><div><div class="b">⬆ ${t('updAvail')} ${esc(S.upd.version)}</div>${S.upd.notes?`<div class="mut">${esc(S.upd.notes)}</div>`:''}</div><button class="btn sm" onclick="openUrl(S.upd.apk)">${t('updNow')}</button></div></div>`:'';
+
+
+/* ---------- product picker (invoice): search, tap to add, variations with arrows ---------- */
+let pkQ='',pkOpen={};
+const qOf=(pid,vn)=>{const i=D.items.find(x=>x.pid===pid&&(x.var||'')===(vn||''));return i?i.qty:0};
+const pcsAdded=()=>D.items.reduce((s,i)=>s+i.qty,0);
+function pickItems(){if(!guard())return;pkQ='';pkOpen={};$('#picker').classList.add('open');pkShell();pkRender()}
+function pkClose(){$('#picker').classList.remove('open');render()}
+function pkShell(){$('#picker').innerHTML=`<div class="pk-head"><button class="btn sm ghost" onclick="pkClose()">←</button><h3>${t('addProducts')}</h3></div>
+  <div class="pk-search"><input id="pk_q" placeholder="🔍 ${t('searchProducts')}" value="${esc(pkQ)}" oninput="pkQ=this.value;pkRender()"><button class="btn ghost" style="width:100%;margin-top:8px" onclick="oneTimeDlg()">＋ ${t('oneTime')}</button></div>
+  <div class="pk-list" id="pk_list"></div>
+  <div class="pk-foot"><div id="pk_cnt" class="b" onclick="pkEditDlg()"></div><button class="btn" onclick="pkClose()">${t('done')}</button></div>`}
+function pkRender(){
+  const q=pkQ.toLowerCase(),box=$('#pk_list'),sc=box.scrollTop||0;
+  const ps=S.products.filter(p=>!q||(p.name+' '+p.cat).toLowerCase().includes(q));
+  box.innerHTML=ps.length?ps.map(p=>{
+    const img=p.img?`<img class="pk-img" src="${p.img}" alt="">`:`<div class="pk-img"></div>`;
+    if(hasV(p)){const op=pkOpen[p.id];
+      return`<div class="pk-row" onclick="pkTog(${p.id})">${img}<div style="flex:1"><div class="b">${esc(p.name)}</div><div class="mut">${p.vars.length} ${t('variationsWord')} · ${p.qty} ${t('inStock')}</div></div><span class="tag">${t('select')}</span><b>${op?'⌄':'›'}</b></div>${op?`<div class="pk-sub">${p.vars.map((x,ix)=>`<div class="pk-row" onclick="pkAdd(${p.id},${ix})"><div style="flex:1"><div class="b">${esc(x.n)}</div><div class="mut">${money(p.sell)} · ${x.q} ${t('inStock')}</div></div><input class="pk-qty" type="number" inputmode="numeric" value="${qOf(p.id,x.n)}" onclick="event.stopPropagation()" onchange="pkSet(${p.id},${ix},this.value)"></div>`).join('')}</div>`:''}`;
+    }
+    return`<div class="pk-row" onclick="pkAdd(${p.id})">${img}<div style="flex:1"><div class="b">${esc(p.name)}</div><div class="mut">${money(p.sell)} · ${p.qty} ${t('inStock')}</div></div><input class="pk-qty" type="number" inputmode="numeric" value="${qOf(p.id,'')}" onclick="event.stopPropagation()" onchange="pkSet(${p.id},-1,this.value)"></div>`;
+  }).join(''):`<div class="empty">${t('noProducts')}</div>`;
+  box.scrollTop=sc;pkCount();
+}
+function pkCount(){$('#pk_cnt').innerHTML=`${pcsAdded()} ${t('pcsAdded')} <span class="tag">✎ ${t('edit')}</span>`}
+function pkTog(id){pkOpen[id]=!pkOpen[id];pkRender()}
+const pkVar=(p,vi)=>(vi!==undefined&&vi>=0&&hasV(p))?p.vars[vi].n:'';
+function pkAdd(id,vi){
+  const p=S.products.find(x=>x.id===id);if(!p)return;const vn=pkVar(p,vi);
+  if(qOf(id,vn)+1>availQ(p,vn)){toast(t('noStock'));return}
+  const i=D.items.find(x=>x.pid===id&&(x.var||'')===vn);if(i)i.qty++;else D.items.push({pid:id,qty:1,price:p.sell,var:vn});
+  pkRender();
+}
+function pkSet(id,vi,val){
+  const p=S.products.find(x=>x.id===id);if(!p)return;const vn=pkVar(p,vi);let n=Math.max(0,parseInt(val)||0);const av=availQ(p,vn);
+  if(n>av){toast(t('noStock'));n=av}
+  const ix=D.items.findIndex(x=>x.pid===id&&(x.var||'')===vn);
+  if(n===0){if(ix>=0)D.items.splice(ix,1)}else if(ix>=0)D.items[ix].qty=n;else D.items.push({pid:id,qty:n,price:p.sell,var:vn});
+  pkRender();
+}
+function pkEditDlg(){
+  modal(`<h3>${t('selectedItems')} (${pcsAdded()} ${t('pcs')})</h3>${D.items.length?D.items.map((i,ix)=>{const p=S.products.find(x=>x.id===i.pid),nm=i.one?i.name:(p?itemName({name:p.name,var:i.var}):'?');
+    return`<div class="card"><div class="between"><b>${esc(nm)}</b><button class="btn sm warn" onclick="pkEdRm(${ix})">✕</button></div><div class="between" style="margin-top:6px"><label style="margin:0;width:110px">${t('unitPrice')}<input type="number" inputmode="decimal" value="${i.price}" onchange="D.items[${ix}].price=+this.value||0"></label><div class="btns" style="margin:0;align-items:center"><button class="btn sm ghost" onclick="pkEdQ(${ix},-1)">−</button><b>${i.qty}</b><button class="btn sm ghost" onclick="pkEdQ(${ix},1)">＋</button></div></div></div>`}).join(''):`<div class="empty">${t('noItems')}</div>`}<div class="btns"><button class="btn" onclick="closeM();pkRender()">${t('close')}</button></div>`);
+}
+function pkEdQ(ix,d){const i=D.items[ix],p=S.products.find(x=>x.id===i.pid),av=i.one?1e9:(p?availQ(p,i.var):0);if(i.qty+d>av)return toast(t('noStock'));i.qty+=d;if(i.qty<=0)D.items.splice(ix,1);pkEditDlg();pkRender()}
+function pkEdRm(ix){D.items.splice(ix,1);pkEditDlg();pkRender()}
 
 /* ---------- COURIER SETTINGS ---------- */
 // field: [key, label, placeholder, isSecret]
@@ -1261,7 +1330,7 @@ function vCourierEdit(id){
   $('#main').innerHTML=`<div class="between"><h2>🚚 ${esc(courierName(id))}</h2><button class="btn sm ghost" onclick="view='courier';render()">‹</button></div>
   <div class="card">${d.fields.map(([k,l,ph,sec])=>`<label>${l}${d.req.includes(k)?' *':''}<input id="cf_${k}" class="${sec?'secret':''}" type="${sec?'password':'text'}" autocomplete="off" autocapitalize="off" value="${esc(c[k]||'')}" placeholder="${esc(ph)}"></label>`).join('')}
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:auto" onchange="document.querySelectorAll('.secret').forEach(i=>i.type=this.checked?'text':'password')"> ${t('showSecrets')}</label></div>
-  ${id==='steadfast'?`<p class="mut">${t('stLive')}</p>`:`<p class="mut">${t('manualCourier')}</p>`}
+  ${id==='steadfast'?`<p class="mut">${t('stLive')}</p><p class="mut">${t('stUrlHint')}</p>`:`<p class="mut">${t('manualCourier')}</p>`}
   <div class="btns"><button class="btn warn" onclick="clearCourier('${id}')">${t('clear')}</button><button class="btn" onclick="saveCourier('${id}')">${t('save')}</button></div>
   <div class="btns">${id==='steadfast'?`<button class="btn ghost" onclick="saveCourier('steadfast',true);stTest()">🔌 ${t('testConn')}</button>`:''}<button class="btn ghost" onclick="saveCourier('${id}',true);S.defCourier='${id}';save();toast(t('saved'));render()">★ ${t('setDefault')}${S.defCourier===id?' ✓':''}</button></div>`;
 }
@@ -1308,7 +1377,7 @@ function vSub(){
   ${x.st==='expired'?`<div class="card low"><div class="b red">${t('expiredTitle')}</div><div class="mut">${t('expiredBody')}</div></div>`:''}
   ${pend?`<div class="card" style="background:var(--warnbg);border-color:var(--amb)"><div class="b">⏳ ${t('pendingTitle')}: ${planName(r.plan)}</div><div class="mut">${t('pendingBody')}<br>TrxID: ${esc(r.trx||'')}${r.synced===false?`<br><span class="red">${t('notSent')}</span>`:''}</div><div class="btns"><button class="btn sm" onclick="syncSub()">↻ ${t('checkStatus')}</button></div></div>`:''}
   ${r&&r.status==='rejected'?`<div class="card low"><div class="b red">${t('rejected')}</div><div class="mut">${t('rejectedBody')}${r.note?'<br>'+esc(r.note):''}</div></div>`:''}
-  <h2>${t('choosePlan')}</h2>${['m3','m6','y1'].map(planCard).join('')}
+  <h2>${t('choosePlan')}</h2>${['m1','m3','y1'].map(planCard).join('')}
   <div class="btns" style="margin-bottom:8px"><button class="btn ghost" onclick="syncSub()">↻ ${t('checkStatus')}</button><button class="btn ghost" onclick="histDlg()">🧾 ${t('subHistory')}</button></div>
   <p class="mut">${t('renewHint')}</p>
   <p class="mut" style="word-break:break-all">${t('loginNumber')}: <b>${esc(S.acct?S.acct.phone:'')}</b>${CFG.SUPPORT_PHONE?` · ${t('support')}: <a href="tel:${esc(CFG.SUPPORT_PHONE)}" style="color:var(--pri)">${esc(CFG.SUPPORT_PHONE)}</a>`:''}${(S.dbg&&S.syncInfo)?`<br>↻ ${new Date(S.syncInfo.ts).toLocaleTimeString()} — <span class="${S.syncInfo.ok?'ok':'red'}">${esc(S.syncInfo.msg)}</span>`:''}</p>`;
